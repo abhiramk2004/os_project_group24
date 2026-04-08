@@ -151,6 +151,8 @@ void            uartputc_sync(int);
 int             uartgetc(void);
 
 // vm.c
+//ADDED THIS
+int             mappages(pagetable_t, uint64, uint64, uint64, int);
 void            kvminit(void);
 void            kvminithart(void);
 void            kvmmap(pagetable_t, uint64, uint64, uint64, int);

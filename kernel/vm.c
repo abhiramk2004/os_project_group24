@@ -7,7 +7,14 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "fs.h"
-
+//ADDED THIS
+struct shm_slot {
+  uint64 pa;
+  int key;
+  int ref_count;
+};
+extern struct shm_slot shm_table[8];
+//OVER
 /*
  * the kernel's page table.
  */
@@ -189,6 +196,7 @@ uvmcreate()
 // Remove npages of mappings starting from va. va must be
 // page-aligned. It's OK if the mappings don't exist.
 // Optionally free the physical memory.
+//ADDED THIS
 void
 uvmunmap(pagetable_t pagetable, uint64 va, uint64 npages, int do_free)
 {
@@ -199,13 +207,28 @@ uvmunmap(pagetable_t pagetable, uint64 va, uint64 npages, int do_free)
     panic("uvmunmap: not aligned");
 
   for(a = va; a < va + npages*PGSIZE; a += PGSIZE){
-    if((pte = walk(pagetable, a, 0)) == 0) // leaf page table entry allocated?
+    if((pte = walk(pagetable, a, 0)) == 0) 
       continue;   
-    if((*pte & PTE_V) == 0)  // has physical page been allocated?
+    if((*pte & PTE_V) == 0)  
       continue;
+
     if(do_free){
       uint64 pa = PTE2PA(*pte);
-      kfree((void*)pa);
+      
+      // --- NOVEL MODIFICATION: Protect Shared Memory from Deletion ---
+      int is_shared = 0;
+      for(int j = 0; j < 8; j++){
+        if(shm_table[j].key != 0 && shm_table[j].pa == pa){
+          is_shared = 1;
+          break;
+        }
+      }
+
+      // ONLY free the memory if it is NOT part of our shared table
+      if(!is_shared){
+        kfree((void*)pa);
+      }
+      // --- END OF MODIFICATION ---
     }
     *pte = 0;
   }
@@ -308,6 +331,22 @@ uvmcopy(pagetable_t old, pagetable_t new, uint64 sz)
       continue;   // physical page hasn't been allocated
     pa = PTE2PA(*pte);
     flags = PTE_FLAGS(*pte);
+    //ADDED THIS
+    int is_shared = 0;
+    for(int j = 0; j < 8; j++){
+      if(shm_table[j].pa == pa && shm_table[j].key != 0){
+        is_shared = 1;
+        break;
+      }
+    }
+
+    if(is_shared){
+      // Instead of kalloc (copying), just map the child to the SAME physical page
+      if(mappages(new, i, PGSIZE, pa, flags) != 0)
+        goto err;
+      continue; // Move to the next page, skipping the kalloc/memmove below
+    }
+    //OVER
     if((mem = kalloc()) == 0)
       goto err;
     memmove(mem, (char*)pa, PGSIZE);

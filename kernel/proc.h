@@ -104,4 +104,8 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+  uint64 pending_signals;       // bitmask for currently waiting signals
+  uint64 signal_mask;          // to denote signals that are currently blocked
+  void *handlers[32];          // address to handler functions
+  struct trapframe *signal_tf; // to store current state
 };

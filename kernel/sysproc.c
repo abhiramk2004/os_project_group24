@@ -85,7 +85,6 @@ sys_pause(void)
   release(&tickslock);
   return 0;
 }
-
 uint64
 sys_kill(void)
 {

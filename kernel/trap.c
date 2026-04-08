@@ -83,6 +83,9 @@ usertrap(void)
   // give up the CPU if this is a timer interrupt.
   if(which_dev == 2)
     yield();
+  if(p->pending_signals>0){
+      check_signals();
+  }
 
   prepare_return();
 

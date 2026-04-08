@@ -124,9 +124,19 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
-
+  p->pending_signals = 0;
+  p->signal_mask = 0;
+  // All handlers to 0 (Default).
+  for(int i=0; i<32; i++)
+	p->handlers[i] = 0;
   // Allocate a trapframe page.
   if((p->trapframe = (struct trapframe *)kalloc()) == 0){
+    freeproc(p);
+    release(&p->lock);
+    return 0;
+  }
+  // Allocate a signal_tf page.
+  if((p->signal_tf = (struct trapframe *)kalloc()) == 0){
     freeproc(p);
     release(&p->lock);
     return 0;
@@ -157,10 +167,15 @@ freeproc(struct proc *p)
 {
   if(p->trapframe)
     kfree((void*)p->trapframe);
+  if(p->signal_tf)
+    kfree((void*)p->signal_tf);
   p->trapframe = 0;
+  p->signal_tf = 0;
   if(p->pagetable)
     proc_freepagetable(p->pagetable, p->sz);
   p->pagetable = 0;
+  p->pending_signals = 0;
+  p->signal_mask = 0;
   p->sz = 0;
   p->pid = 0;
   p->parent = 0;

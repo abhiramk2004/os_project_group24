@@ -23,3 +23,7 @@
 #define SYS_signal 22
 #define SYS_sigreturn 23
 #define SYS_skill 24
+#define SYS_shmget 25
+#define SYS_shmat 26
+#define SYS_shmdt 27
+#define SYS_shmctl 28

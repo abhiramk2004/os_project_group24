@@ -45,3 +45,7 @@ entry("uptime");
 entry("signal");
 entry("sigreturn");
 entry("skill");
+entry("shmget");
+entry("shmat");
+entry("shmdt");
+entry("shmctl");

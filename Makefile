@@ -148,6 +148,7 @@ UPROGS=\
 	$U/_dorphan\
         $U/_sigtest\
         $U/_sigtest3\
+	$U/_shm_test\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

@@ -27,6 +27,11 @@ int uptime(void);
 int signal(int,void(*)(int));
 int sigreturn(void);
 int skill(int,int);
+int shmget(int);
+void* shmat(int);
+int shmdt(void);
+int shmctl(void);
+
 // ulib.c
 int stat(const char*, struct stat*);
 char* strcpy(char*, const char*);

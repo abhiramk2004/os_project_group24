@@ -8,6 +8,10 @@ struct spinlock;
 struct sleeplock;
 struct stat;
 struct superblock;
+struct shm_slot;
+
+uint64 sys_shmget(void);
+uint64 sys_shmat(void);
 
 // bio.c
 void            binit(void);
@@ -151,6 +155,7 @@ void            uartputc_sync(int);
 int             uartgetc(void);
 
 // vm.c
+int		mappages(pagetable_t, uint64, uint64, uint64, int);
 void            kvminit(void);
 void            kvminithart(void);
 void            kvmmap(pagetable_t, uint64, uint64, uint64, int);

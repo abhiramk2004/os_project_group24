@@ -7,6 +7,16 @@
 #include "proc.h"
 #include "vm.h"
 
+//ADDED THIS
+struct shm_slot {
+  uint64 pa;
+  int key;
+  int ref_count;
+};
+
+struct shm_slot shm_table[8] = {0};
+//OVER
+
 uint64
 sys_exit(void)
 {
@@ -106,3 +116,49 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+//ADDED THIS
+// 1. shmget: Find or create the shared memory slot
+uint64
+sys_shmget(void)
+{
+  int key;
+  argint(0, &key); // Get key from user
+
+  for(int i = 0; i < 8; i++) {
+    if(shm_table[i].key == key) return i; // Found it, return the index
+    if(shm_table[i].key == 0) {           // Not found, create it
+      shm_table[i].key = key;
+      uint64 mem = (uint64)kalloc(); // Allocate 4096 bytes of RAM
+      if(mem==0) return -1;
+      shm_table[i].pa = mem;
+      memset((void*)shm_table[i].pa, 0, 4096);
+      shm_table[i].ref_count = 0;
+      return i;
+    }
+  }
+  return -1;
+}
+
+// 2. shmat: Attach the shared RAM to the process address space
+uint64
+sys_shmat(void)
+{
+  int id;
+  argint(0, &id); // Get the index from shmget
+  
+  struct proc *p = myproc();
+  uint64 va = PGROUNDUP(p->sz); // Put it at the current end of process memory
+  uint64 pa = shm_table[id].pa;
+
+  // MODIFICATION: Using the public mappages to link VA to PA
+  if(mappages(p->pagetable, va, 4096, pa, PTE_W|PTE_U|PTE_R) < 0)
+    return -1;
+
+  shm_table[id].ref_count++;
+  p->sz += 4096; // Increase process size to include the new page
+  return va;     // Return the virtual address (pointer) to the user
+}
+
+// 3. Simple stubs for the remaining required calls
+uint64 sys_shmdt(void) { return 0; }
+uint64 sys_shmctl(void) { return 0; }

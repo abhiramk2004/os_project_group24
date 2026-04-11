@@ -7,7 +7,6 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "fs.h"
-
 //ADDED THIS
 struct shm_slot {
   uint64 pa;
@@ -16,7 +15,10 @@ struct shm_slot {
 };
 extern struct shm_slot shm_table[8];
 //OVER
+<<<<<<< HEAD
 
+=======
+>>>>>>> da7d87a83c6cb3aef97125749fafabcf33866cc5
 /*
  * the kernel's page table.
  */
@@ -198,6 +200,7 @@ uvmcreate()
 // Remove npages of mappings starting from va. va must be
 // page-aligned. It's OK if the mappings don't exist.
 // Optionally free the physical memory.
+//ADDED THIS
 void
 uvmunmap(pagetable_t pagetable, uint64 va, uint64 npages, int do_free)
 {
@@ -208,10 +211,11 @@ uvmunmap(pagetable_t pagetable, uint64 va, uint64 npages, int do_free)
     panic("uvmunmap: not aligned");
 
   for(a = va; a < va + npages*PGSIZE; a += PGSIZE){
-    if((pte = walk(pagetable, a, 0)) == 0) // leaf page table entry allocated?
+    if((pte = walk(pagetable, a, 0)) == 0) 
       continue;   
-    if((*pte & PTE_V) == 0)  // has physical page been allocated?
+    if((*pte & PTE_V) == 0)  
       continue;
+
     if(do_free){
       uint64 pa = PTE2PA(*pte);
       // --- NOVEL MODIFICATION: Protect Shared Memory from Deletion ---
@@ -228,8 +232,6 @@ uvmunmap(pagetable_t pagetable, uint64 va, uint64 npages, int do_free)
         kfree((void*)pa);
       }
       // --- END OF MODIFICATION ---
-
-
     }
     *pte = 0;
   }
@@ -348,7 +350,6 @@ uvmcopy(pagetable_t old, pagetable_t new, uint64 sz)
       continue; // Move to the next page, skipping the kalloc/memmove below
     }
     //OVER
-
     if((mem = kalloc()) == 0)
       goto err;
     memmove(mem, (char*)pa, PGSIZE);

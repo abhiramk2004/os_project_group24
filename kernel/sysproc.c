@@ -6,7 +6,6 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
-
 //ADDED THIS
 struct shm_slot {
   uint64 pa;

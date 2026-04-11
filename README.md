@@ -34,39 +34,12 @@ This project involves modifying the ** system call** in the xv6 (RISC-V) operati
 
 ---
 
-###  3. Debug Output
-
-* Added kernel-level debug print to observe fork behavior in real-time.
-
 
 
 ---
 
-## 🗂️ Files Modified
-
-| File            | Changes                                    |
-| --------------- | ------------------------------------------ |
-|  | Modified  implementation          |
-|  | Added new variables in        |
-|  | Initialized new variables in  |
-
----
-
-##  New Variables Added
-
-In :
 
 
-
----
-
-##  Initialization
-
-Inside :
-
-
-
----
 
 ##  Testing
 

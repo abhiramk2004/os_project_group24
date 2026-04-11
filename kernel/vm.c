@@ -15,10 +15,6 @@ struct shm_slot {
 };
 extern struct shm_slot shm_table[8];
 //OVER
-<<<<<<< HEAD
-
-=======
->>>>>>> da7d87a83c6cb3aef97125749fafabcf33866cc5
 /*
  * the kernel's page table.
  */

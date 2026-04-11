@@ -334,8 +334,8 @@ kfork(void)
   // =========================
   //  MODIFICATION 3: Debug print
   // =========================
-  printf("Fork: Parent PID=%d -> Child PID=%d | Priority=%d | ForkCount=%d\n",
-       p->pid,p->pid, p->priority, p->fork_count);
+ // printf("Fork: Parent PID=%d -> Child PID=%d | Priority=%d | ForkCount=%d\n",
+ //    p->pid,p->pid, p->priority, p->fork_count);
 
   release(&np->lock);
 

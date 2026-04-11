@@ -24,6 +24,11 @@ int getpid(void);
 char* sys_sbrk(int,int);
 int pause(int);
 int uptime(void);
+//ADDED THIS
+int shmget(int);
+void* shmat(int);
+int shmdt(void*);
+int shmctl(int, int);
 
 // ulib.c
 int stat(const char*, struct stat*);

@@ -145,6 +145,7 @@ UPROGS=\
 	$U/_logstress\
 	$U/_forphan\
 	$U/_dorphan\
+	$U/_myforktest\
 	$U/_shm_test\
 
 fs.img: mkfs/mkfs README $(UPROGS)

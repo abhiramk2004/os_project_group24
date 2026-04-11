@@ -42,3 +42,8 @@ entry("getpid");
 entry("sbrk");
 entry("pause");
 entry("uptime");
+#ADDED THIS
+entry("shmget");
+entry("shmat");
+entry("shmdt");
+entry("shmctl");

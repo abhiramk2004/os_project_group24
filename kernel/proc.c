@@ -110,7 +110,7 @@ static struct proc*
 allocproc(void)
 {
   struct proc *p;
-
+  
   for(p = proc; p < &proc[NPROC]; p++) {
     acquire(&p->lock);
     if(p->state == UNUSED) {
@@ -123,6 +123,9 @@ allocproc(void)
 
 found:
   p->pid = allocpid();
+  //ADDED
+  p->priority=1;
+  p->fork_count=0;
   p->state = USED;
 
   // Allocate a trapframe page.
@@ -145,7 +148,7 @@ found:
   memset(&p->context, 0, sizeof(p->context));
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
-
+	
   return p;
 }
 
@@ -256,6 +259,7 @@ growproc(int n)
 
 // Create a new process, copying the parent.
 // Sets up child kernel stack to return as if from fork() system call.
+//START
 int
 kfork(void)
 {
@@ -263,12 +267,12 @@ kfork(void)
   struct proc *np;
   struct proc *p = myproc();
 
-  // Allocate process.
+  // Allocate process
   if((np = allocproc()) == 0){
     return -1;
   }
 
-  // Copy user memory from parent to child.
+  // Copy memory
   if(uvmcopy(p->pagetable, np->pagetable, p->sz) < 0){
     freeproc(np);
     release(&np->lock);
@@ -276,16 +280,27 @@ kfork(void)
   }
   np->sz = p->sz;
 
-  // copy saved user registers.
+  // Copy trapframe
   *(np->trapframe) = *(p->trapframe);
 
-  // Cause fork to return 0 in the child.
+  // Child returns 0
   np->trapframe->a0 = 0;
 
-  // increment reference counts on open file descriptors.
+  // =========================
+  //  MODIFICATION 1: Priority inheritance
+  // =========================
+  np->priority = p->priority;
+
+  // =========================
+  //  MODIFICATION 2: Fork counter
+  // =========================
+  p->fork_count++;
+
+  // Copy files
   for(i = 0; i < NOFILE; i++)
     if(p->ofile[i])
       np->ofile[i] = filedup(p->ofile[i]);
+
   np->cwd = idup(p->cwd);
 
   safestrcpy(np->name, p->name, sizeof(p->name));
@@ -300,11 +315,17 @@ kfork(void)
 
   acquire(&np->lock);
   np->state = RUNNABLE;
+
+  // =========================
+  //  MODIFICATION 3: Debug print
+  // =========================
+  printf("Fork: Parent PID=%d -> Child PID=%d | Priority=%d | ForkCount=%d\n",
+       p->pid,p->pid, p->priority, p->fork_count);
+
   release(&np->lock);
 
   return pid;
-}
-
+}//OVER
 // Pass p's abandoned children to init.
 // Caller must hold wait_lock.
 void

@@ -101,13 +101,10 @@ extern uint64 sys_unlink(void);
 extern uint64 sys_link(void);
 extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
-<<<<<<< HEAD
 extern uint64 sys_signal(void);
 extern uint64 sys_sigreturn(void);
 extern uint64 sys_skill(void);
-=======
 //ADDED THESE
->>>>>>> fork-implementation
 extern uint64 sys_shmget(void);
 extern uint64 sys_shmat(void);
 extern uint64 sys_shmdt(void);
